@@ -32,3 +32,45 @@
 - Tests with the rule: 100 gives no valid plan (only Study Night fits and it isn't cultural), 500 gives 75, 1000 gives 105, 2000 gives 165. The larger of the two bottom-right cells still matches the numbers from the plain knapsack.
 - I wondered if sorting was needed and realized it is not. I am constantly referencing the weighted scheduling example, and, unlike it no events conflict. I tested and realized accepting always goes back to row i-1 and the order doesn't change the final answer.
 - Next step: reconstruct which events were chosen.
+
+
+
+**December 12th 2026, morning:**
+- Added the reconstruction function. I wrote the following table by hand to understand how to do it before writing the code. 
+- The main bug I had along the way was forgetting that .reverse() returns None and doind return chosen.reverse(), which crashed when I tried to loop over solution.
+
+| Row i | Event | Table | b | Cell vs. cell above | Decision |
+| --- | --- | --- | --- | --- | --- |
+| 8 | Halloween Party | has | 10 | 105 vs 90 | Taken: target 60, b becomes 4 |
+| 7 | Handicrafts Night | has | 4 | 60 vs 60 | Skipped |
+| 6 | Welcome Event | has | 4 | 60 vs 45 | Taken: target 30, b becomes 2. none[5][2] is 15, not 30, so stay in has |
+| 5 | Timberwolves Night | has | 2 | 30 vs 30 | Skipped |
+| 4 | Study Night | has | 2 | 30 vs 30 | Skipped |
+| 3 | Career Panel | has | 2 | 30 vs −∞ | Taken: target 0, b becomes 0. none[2][0] is 0, equal to target, so switch to none |
+| 2 | Tubing | none | 0 | 0 vs 0 | Skipped |
+| 1 | Carnaval Party | none | 0 | 0 vs 0 | Skipped |
+
+- Because reconstruction is basically undoing what build_tables did, it was easier to implement. 
+
+- Outputs for different budgets:
+
+100:
+No valid solution within the budget and with the cultural rule
+
+500:
+Events selected: Carnaval Party, Brazilian Professionals Career Panel, Study Night, Brazilian Culture Welcome Event, Halloween Party
+Total cost: 1900
+Total attendance: 165
+
+1000:
+Events selected: Brazilian Professionals Career Panel, Brazilian Culture Welcome Event, Halloween Party
+Total cost: 1000
+
+2000:
+Events selected: Carnaval Party, Brazilian Professionals Career Panel, Study Night, Brazilian Culture Welcome Event, Halloween Party
+Total cost: 1900
+Total attendance: 165
+
+4200:
+Events selected: Carnaval Party, Tubing, Brazilian Professionals Career Panel, Study Night, Timberwolves Night, Brazilian Culture Welcome Event, Brazilian handicrafts Night, Halloween Party
+Total cost: 4200

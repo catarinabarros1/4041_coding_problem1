@@ -89,6 +89,41 @@ def build_tables(events, budget):
     return none, has
 
 
+def reconstruct(none, has, events, budget):
+    """Reconstruct the solution table.
+
+        Args:
+        none: matrix of subproblem solutions with no cultural events.
+        has: matrix of subproblem solutions with cultural events.
+        events: list of events as dictionaries
+        budget: int, whole hundreds of dollars
+
+        Returns: list of chosen events.
+
+        Runtime: O(n) time and extra space, where n is the number of rows in the input matrices (and the number of events)
+    """
+    i = len(events)
+    b = budget
+    current_table = has # answer is here
+    chosen = []
+    while i > 0:
+        event_checked = events[i-1] 
+        if current_table[i][b] == current_table[i-1][b]: # event was skipped
+            i -=1
+            continue
+        else: # event was taken
+            chosen.append(event_checked)
+            target = current_table[i][b] - event_checked["attendance"] # number the rest must add up to
+            b-= event_checked["cost"] # paid for the event
+            # now deciding which table to look in
+            if event_checked["cultural"] and none[i-1][b] == target: # first cultural event, rest of the plan has no other
+                current_table = none 
+            i -=1
+    chosen.reverse() # returns none
+    return chosen
+                
+                                                         
+
 
 
 if __name__ == "__main__":
@@ -96,10 +131,22 @@ if __name__ == "__main__":
     budget = int(sys.argv[2])//100 # for simplicity since budgets are a multiple of 100
     events = load_events(csv_path)
     none, has = build_tables(events, budget)
-    solution = has[-1][-1]
-    if (solution == -math.inf):
+    if (has[-1][-1] == -math.inf):
         print("No valid solution within the budget and with the cultural rule")
     else:
-        print(solution)
+        solution = reconstruct(none, has, events, budget)
+        names = ""
+        total_cost = 0
+        total_attendance = 0
+        for event in solution:
+            names += event["name"] + ", "
+            total_cost += event["cost"] *100
+            total_attendance += event["attendance"]
+
+        print("Events selected:", names[:-2])
+        print("Total cost:",total_cost)
+        print("Total attendance:",total_attendance)
+     
+
 
     

@@ -58,9 +58,9 @@
 No valid solution within the budget and with the cultural rule
 
 500:
-Events selected: Carnaval Party, Brazilian Professionals Career Panel, Study Night, Brazilian Culture Welcome Event, Halloween Party
-Total cost: 1900
-Total attendance: 165
+Events selected: Brazilian Professionals Career Panel, Study Night, Brazilian Culture Welcome Event
+Total cost: 500
+Total attendance: 75
 
 1000:
 Events selected: Brazilian Professionals Career Panel, Brazilian Culture Welcome Event, Halloween Party
